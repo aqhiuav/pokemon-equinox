@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokémon Equinox (Act I — Gym 1) — Browser Player</title>
+  <style>
+    :root {
+      --bg: #12101f;
+      --panel: #1b1830;
+      --gold: #e0a946;
+      --violet: #6d59a8;
+      --text: #f4f1ea;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #271e46 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      gap: 14px;
+    }
+    header { text-align: center; }
+    header h1 { margin: 0; font-size: 1.45rem; letter-spacing: 0.06em; color: var(--gold); }
+    header p { margin: 4px 0 0; font-size: 0.9rem; color: #cfc8e6; }
+    .frame-shell {
+      width: 100%;
+      max-width: 760px;
+      aspect-ratio: 3 / 2;
+      background: #090810;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 0 2px var(--violet), 0 18px 45px rgba(0, 0, 0, 0.65);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    #game { width: 100%; height: 100%; }
+    .controls-bar {
+      width: 100%;
+      max-width: 760px;
+      background: var(--panel);
+      border: 1px solid rgba(224, 169, 70, 0.35);
+      border-radius: 6px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+    .keybinds code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--gold);
+    }
+    .actions { display: flex; gap: 8px; }
+    button, label.btn {
+      background: var(--violet);
+      color: var(--text);
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>POKÉMON EQUINOX — ACT I TO GYM 1</h1>
+    <p>Frozen Twilight (6:00 PM) • Browser GBA Build</p>
+  </header>
+
+  <div class="frame-shell">
+    <div id="game"></div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="keybinds">
+      Move: <code>WASD / Arrows</code> · A: <code>Z</code> · B: <code>X</code> · Start: <code>Enter</code> · Select: <code>Backspace</code>
+    </div>
+    <div class="actions">
+      <button type="button" id="exportSaveBtn">Export .SAV</button>
+      <label class="btn" for="importSaveInput">Import .SAV</label>
+      <input type="file" id="importSaveInput" accept=".sav" />
+    </div>
+  </div>
+
+  <script>
+    EJS_player = "#game";
+    EJS_core = "gba";
+    EJS_gameName = "Pokemon Equinox (Gym 1)";
+    EJS_gameUrl = "./pokeemerald.gba";
+    EJS_pathtodata = "https://cdn.emulatorjs.org/stable/data/";
+    EJS_startOnLoaded = true;
+
+    document.getElementById("exportSaveBtn").addEventListener("click", function () {
+      if (window.EJS_emulator && window.EJS_emulator.gameManager && window.EJS_emulator.gameManager.getSaveFile) {
+        var data = window.EJS_emulator.gameManager.getSaveFile();
+        var blob = new Blob([data], { type: "application/octet-stream" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "Pokemon_Equinox.sav";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    });
+
+    document.getElementById("importSaveInput").addEventListener("change", function (evt) {
+      var file = evt.target.files && evt.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        if (window.EJS_emulator && window.EJS_emulator.gameManager && window.EJS_emulator.gameManager.loadSaveFile) {
+          window.EJS_emulator.gameManager.loadSaveFile(new Uint8Array(reader.result));
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+  </script>
+  <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
+</body>
+</html>
